@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Default: MiniMax-H3 Base T2AV 20-step Comfy (DCG-2), 1344x768, 124f @ 24fps (5.17s; aligned from 120f to 17n+5), 20 steps, SP4 + TP2 (8 cards).
+# Prompt & seed aligned with LightX2V-XPU/scripts/minimax_h3/xpu/request.comfy_t2av.json (seed=1101).
+#
+# AdaLN cache: before first run, generate cache once on single card:
+  # PLATFORM=intel_xpu ZE_AFFINITY_MASK=0 PYTHONPATH=${LIGHTX2V_PATH} \
+  # python "${LIGHTX2V_PATH}/tools/cache_minimax_h3_adaln/cache_minimax_h3_adaln.py" \
+  #   --model_cls minimax_h3 --model-variant fl2av \
+  #   --model_path "${MODELS_DIR}/MiniMax-H3" --config_json "${CONFIGS_DIR}/minimax_h3/minimax_h3_t2av_20step_8cards.json"
+
+read -r -d '' default_prompt <<'EOF' || true
+Realistic live-action cinematic look, action movie trailer: practical film photography style, a post-rain dusk metropolis, anamorphic lens, shallow depth of field, film grain, city volumetric fog, flying-car traffic between the towers, restrained grading for a premium feel, powerful natural movement.
+
+Scene overview: at dusk on a cluster of skyscrapers, the protagonist is being chased, sprinting and leaping across rooftops, jumping from one building's roof to the next with pursuers closing in behind. This is the escape sequence of an action movie trailer: every leap is life-or-death, thrilling and fluid.
+
+Storyboard (each shot a separate scene, rapid cuts, all landing on the musical beats):
+[0s-1.5s] Shot 1: high side angle: the protagonist sprinting at the roof edge, pursuers appearing in the rooftop doorway behind him, wind catching his coat.
+[1s-2.5s] Shot 2: the protagonist leaps across the gap between buildings, body stretching mid-air, towers and flying-car light trails behind him, a slight slow-motion feel.
+[2.5s-4s] Shot 3: he lands, rolls and rises, low-angle shot, tower shadows and fog behind him, he keeps running.
+[4s-5s] Shot 4: freeze: the instant he hits the edge of the next roof and launches into the jump, silhouette, holding.
+
+Camera: each shot its own angle, cuts clean and hard, no dissolves, a slight frame jitter on the jumps.
+
+Audio: wind, rapid footsteps, city ambience, low score underneath, an accent hit on each leap, the score bursting at 4s, closing the last 1s.
+
+No text, subtitles, logos or watermarks of any kind, no animation or cartoon rendering, no overly-CG look, keep the live-action texture.
+EOF
+default_prompt=${default_prompt%$'\n'}
+
+lightx2v_path=${LIGHTX2V_PATH}
+model_path=${MODELS_DIR}/MiniMax-H3
+config_json=${CONFIGS_DIR}/minimax_h3/minimax_h3_t2av_20step_8cards.json
+output_path=${OUTPUT_PATH:-${RESULT_PATH}/minimax_h3/output_minimax_h3_t2av_20step_8cards.mp4}
+mkdir -p "$(dirname -- "${output_path}")"
+
+export ZE_AFFINITY_MASK=${ZE_AFFINITY_MASK:-0,1,2,3,4,5,6,7}
+export PLATFORM=${PLATFORM:-intel_xpu}
+export PYTHONFAULTHANDLER=${PYTHONFAULTHANDLER:-1}
+export PYTHONPATH=${PYTHONPATH:-}
+
+source "${lightx2v_path}/scripts/base/base.sh"
+
+# workaround for oneccl
+export PYTORCH_ALLOC_CONF=""
+export PYTORCH_CUDA_ALLOC_CONF=""
+
+torchrun --standalone --nproc_per_node=8 -m lightx2v.infer \
+  --model_cls minimax_h3 \
+  --model-variant fl2av \
+  --task t2av \
+  --model_path "${model_path}" \
+  --config_json "${config_json}" \
+  --prompt "${PROMPT:-${default_prompt}}" \
+  --seed "${SEED:-1101}" \
+  --save_result_path "${output_path}"

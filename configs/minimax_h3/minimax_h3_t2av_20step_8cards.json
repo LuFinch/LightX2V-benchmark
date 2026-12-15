@@ -1,0 +1,32 @@
+{
+    "infer_steps": 20,
+    "fps": 24,
+    "enable_cfg": false,
+    "video_flow_shift": 12.0,
+    "audio_flow_shift": 3.0,
+    "vae_spatial_scale_factor": 16,
+    "audio_sampling_rate": 32000,
+    "keep_latents_dtype_in_scheduler": true,
+    "request_defaults": {
+        "num_frames": 124,
+        "size": [768, 1344]
+    },
+    "attn_type": "torch_sdpa",
+    "use_adaln_cache": true,
+    "adaln_cache_dir": "~/.cache/lightx2v/adaln",
+    "cpu_offload": true,
+    "offload_granularity": "block",
+    "text_encoder_cpu_offload": true,
+    "text_encoder_offload_granularity": "block",
+    "text_encoder_host_pinned": false,
+    "text_encoder_release_block_offload_buffers": true,
+    "text_encoder_tensor_parallel": true,
+    "vae_cpu_offload": true,
+    "vae_decode_parallel": true,
+    "parallel": {
+        "seq_p_size": 4,
+        "seq_p_attn_type": "ulysses",
+        "seq_p_a2a_backend": "torch",
+        "tensor_p_size": 2
+    }
+}

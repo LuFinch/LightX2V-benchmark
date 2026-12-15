@@ -1,0 +1,35 @@
+{
+    "infer_steps": 4,
+    "text_len": 512,
+    "fps": 16,
+    "request_defaults": {
+        "num_frames": 61,
+        "size": [1280, 720]
+    },
+    "distill_method": "dmd2",
+    "boundary_step_index": 2,
+    "denoising_step_list": [
+        1000,
+        750,
+        500,
+        250
+    ],
+    "sample_shift": 5,
+    "use_image_encoder": false,
+    "self_attn_1_type": "torch_sdpa",
+    "cross_attn_1_type": "torch_sdpa",
+    "modulate_type": "torch",
+    "rope_type": "torch_real_rope",
+    "double_precision_rope": false,
+    "cpu_offload": true,
+    "offload_granularity": "block",
+    "t5_cpu_offload": true,
+    "vae_cpu_offload": true,
+    "parallel": {
+        "seq_p_size": 4,
+        "seq_p_attn_type": "ulysses",
+        "seq_p_a2a_backend": "torch",
+        "tensor_p_size": 2,
+        "tp_load_mode": "local"
+    }
+}
