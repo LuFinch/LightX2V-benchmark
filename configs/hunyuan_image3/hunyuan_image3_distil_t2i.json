@@ -1,6 +1,7 @@
 {
     "infer_steps": 8,
     "flow_shift": 3,
+    "sample_guide_scale": 2.5,
     "request_defaults": {
         "size": [
             1024,

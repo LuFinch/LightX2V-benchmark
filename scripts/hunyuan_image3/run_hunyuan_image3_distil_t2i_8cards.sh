@@ -30,7 +30,6 @@ source "${lightx2v_path}/scripts/base/base.sh"
 # workaround for oneccl
 export PYTORCH_ALLOC_CONF=""
 export PYTORCH_CUDA_ALLOC_CONF=""
-export PYTORCH_XPU_ALLOC_CONF=""
 
 torchrun --standalone --nproc_per_node=8 -m lightx2v.infer \
   --model_cls hunyuan_image3 \

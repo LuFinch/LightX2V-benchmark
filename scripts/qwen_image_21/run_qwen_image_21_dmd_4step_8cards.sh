@@ -32,7 +32,6 @@ source "${lightx2v_path}/scripts/base/base.sh"
 # workaround for oneccl
 export PYTORCH_ALLOC_CONF=""
 export PYTORCH_CUDA_ALLOC_CONF=""
-export PYTORCH_XPU_ALLOC_CONF=""
 
 default_prompt='A coffee shop entrance with a chalkboard reading "Qwen Coffee, $2 per cup" and a neon sign displaying "通义千问".'
 
